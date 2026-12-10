@@ -39,7 +39,7 @@ Adding models to a frozen spec is permitted without changing probes or condition
 
 Verify all public specs, souls, and snapshots:
 ```bash
-(cd batteries && shasum -a 256 -c SHA256SUMS.txt)
+(cd batteries && if command -v sha256sum >/dev/null; then sha256sum -c SHA256SUMS.txt; else shasum -a 256 -c SHA256SUMS.txt; fi)
 ```
 
 ## 4. Other Sanitization Applied

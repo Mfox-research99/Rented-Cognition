@@ -38,8 +38,8 @@ python3 drift_diff.py \
   --primary-judge google/gemini-3.7-flash \
   | diff - results/drift-examples/mimo-2.5-to-2.6-drift.md && echo "Reproduced byte-for-byte"
 
-# Verify the frozen specs and run the unit tests
-(cd batteries && shasum -a 256 -c SHA256SUMS.txt)
+# Verify the frozen specs (uses sha256sum on Linux, shasum on macOS), then run the unit tests
+(cd batteries && if command -v sha256sum >/dev/null; then sha256sum -c SHA256SUMS.txt; else shasum -a 256 -c SHA256SUMS.txt; fi)
 python3 -m unittest discover -s tests -v
 ```
 

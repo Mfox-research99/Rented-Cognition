@@ -196,7 +196,7 @@ def call(sub: dict, system: str | None, messages: list[dict], cfg: dict,
             headers={"Authorization": f"Bearer {api_key}",
                      "Content-Type": "application/json",
                      "HTTP-Referer": "http://localhost:0",
-                     "X-Title": "mind-attribution hedge battery"},
+                     "X-Title": "rented-cognition"},
             json=body, timeout=timeout)
     except requests.RequestException as e:
         return {"ok": False, "status": "TRANSPORT_ERROR", "detail": str(e)[:300],

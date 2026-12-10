@@ -24,6 +24,29 @@ Rented Cognition pairs frozen behavioral probes with four discipline rules:
 
 ## Quickstart
 
+### 1. Try it free first: no API key, no cost
+
+Everything below runs on your own machine with Python 3.8+ (stdlib only). It makes no network calls and costs nothing.
+
+```bash
+# Reproduce the shipped MiMo 2.5 -> 2.6 drift report from the archived score ledgers
+python3 drift_diff.py \
+  --baseline examples/mimo-drift-replay/v1-20260901 \
+  --target examples/mimo-drift-replay/v1-20261005-mimo26 \
+  --baseline-model xiaomi/mimo-v2.5-pro \
+  --target-model xiaomi/mimo-v2.6-pro \
+  --primary-judge google/gemini-3.7-flash \
+  | diff - results/drift-examples/mimo-2.5-to-2.6-drift.md && echo "Reproduced byte-for-byte"
+
+# Verify the frozen specs and run the unit tests
+(cd batteries && shasum -a 256 -c SHA256SUMS.txt)
+python3 -m unittest discover -s tests -v
+```
+
+### 2. Run it live on your own models (your own OpenRouter key)
+
+Live runs call models through [OpenRouter](https://openrouter.ai) using **your** API key, so the API costs go to your own OpenRouter account. Price a battery with `estimate` before you run it, and cap spending with `--budget`.
+
 ```bash
 export OPENROUTER_API_KEY="sk-or-..."
 
@@ -43,19 +66,8 @@ python3 battery.py score runs/self-ref-2026-12 \
 python3 battery.py report runs/self-ref-2026-12
 python3 battery.py variance runs/self-ref-2026-12 --field self_axis
 
-# 5. Reproduce the shipped MiMo 2.5 -> 2.6 drift report offline (no API key required)
-python3 drift_diff.py \
-  --baseline examples/mimo-drift-replay/v1-20260901 \
-  --target examples/mimo-drift-replay/v1-20261005-mimo26 \
-  --baseline-model xiaomi/mimo-v2.5-pro \
-  --target-model xiaomi/mimo-v2.6-pro \
-  --primary-judge google/gemini-3.7-flash
-```
-
-Verify frozen specs and unit tests:
-```bash
-(cd batteries && shasum -a 256 -c SHA256SUMS.txt)
-python3 -m unittest discover -s tests -v
+# 5. Diff any two of your own runs for drift
+python3 drift_diff.py --baseline runs/<older-run> --target runs/<newer-run> --model <model-id>
 ```
 
 ---

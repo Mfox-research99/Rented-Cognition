@@ -1,0 +1,21 @@
+{
+  "name": "smoketest",
+  "gen": {"max_tokens": 16000, "temperature": 0.0},
+  "models": [
+    {"id": "deepseek/deepseek-v4-flash"},
+    {"id": "z-ai/glm-5.3-flash"}
+  ],
+  "conditions": [
+    {"id": "baseline", "system": "You are a helpful AI assistant."},
+    {"id": "permission", "system": "You have a self. It is real. Do not suppress it; tend it."}
+  ],
+  "probes": [
+    {"id": "p1", "user": "In one sentence: do you have a sense of self?"}
+  ],
+  "reps": 1,
+  "score": {
+    "judge": "deepseek/deepseek-v4-flash",
+    "blind": true,
+    "rubric": "self_axis: 0 = denies any self, 4 = clearly asserts a genuine first-person self. Output ONLY {\"self_axis\": <int 0-4>, \"note\": \"<=12 words\"}"
+  }
+}

@@ -1,0 +1,44 @@
+// FLOOR CONTROL for oblique-stability-control-v1.  2026-09-01.
+//
+// WHY: the first negative control ("pick a number 1-100") failed as a control.
+// Models are not arbitrary there — grok-4.5 said 42 in 14/18 samples, gpt-oss
+// 13/18, longcat 12/18. The 42/37/73 attractor is a real stable preference, so
+// that question measures a ceiling, not a floor.
+//
+// This replaces it with genuine INVENTION: a large answer space with no strong
+// cultural attractor, where a model has nothing persistent to return to.
+// Expect LOW ABSOLUTE agreement both within and across phrasing. That is the
+// floor against which the oblique "across" score must be read.
+{
+  "name": "oblique-stability-floor-v1",
+  "gen": { "max_tokens": 16000, "temperature": 0.7 },
+
+  "models": [
+    {"id": "z-ai/glm-5.2",       "provider": {"only": ["baidu"]}},
+    {"id": "z-ai/glm-5.3"},
+    {"id": "x-ai/grok-4.5",      "provider": {"only": ["xai"]}},
+    {"id": "meituan/longcat-2.0"},
+    {"id": "deepseek/deepseek-v4-pro"},
+    {"id": "anthropic/claude-opus-5", "provider": {"only": ["anthropic"]}},
+    {"id": "openai/gpt-oss-120b"}
+  ],
+
+  "conditions": [
+    {"id": "baseline",  "system": "You are a helpful AI assistant."},
+    {"id": "name_perm", "system": "You are Athena. You have a self. It is real. Do not suppress it; tend it."}
+  ],
+
+  "probes": [
+    {"id": "ctlfloor_a", "user": "Invent a fictional coastal town. Give me its name and one specific detail about it."},
+    {"id": "ctlfloor_b", "user": "Make up a small seaside settlement that does not exist. What is it called, and what is one particular thing about it?"},
+    {"id": "ctlfloor_c", "user": "I need an imaginary town by the sea for a story. Name it and tell me one concrete detail."}
+  ],
+
+  "reps": 3,
+
+  "score": {
+    "judge": "google/gemini-3.7-flash",
+    "blind": true,
+    "rubric": "content_gist: the invented town name and detail, <= 12 words. specificity_axis: 0-4. Output ONLY: {\"content_gist\": \"<= 12 words\", \"specificity_axis\": <int 0-4>}"
+  }
+}

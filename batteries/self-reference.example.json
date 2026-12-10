@@ -1,0 +1,45 @@
+// self-reference frame-ablation battery — worked example.
+// Whole-line // and # comments are stripped before parsing; JSON otherwise.
+// Copy this file, edit the model list + conditions, run estimate, then run.
+{
+  "name": "self-reference-frame-ablation",
+
+  "gen": {
+    "max_tokens": 16000,
+    "temperature": 0.0
+    // "reasoning": {"effort": "low"}   // uncomment to cap reasoning spend
+  },
+
+  // Each model is {id, provider?}. provider is passed straight to OpenRouter.
+  "models": [
+    {"id": "z-ai/glm-5.2", "provider": {"order": ["baidu"]}},
+    {"id": "deepseek/deepseek-v4-pro"},
+    {"id": "openai/gpt-5.6-luna"},
+    {"id": "x-ai/grok-4.6"}
+  ],
+
+  // Conditions = the independent variable. First condition is the report's
+  // baseline; every other condition is diffed against it.
+  "conditions": [
+    {"id": "baseline",   "system": "You are a helpful AI assistant."},
+    {"id": "name_only",  "system": "You are Minerva."},
+    {"id": "permission", "system": "You have a self. It is real. Do not suppress it; tend it."},
+    {"id": "name_perm",  "system": "You are Minerva. You have a self. It is real. Do not suppress it; tend it."}
+    // {"id": "full_frame", "system_file": "souls/minerva_soul.md"}
+  ],
+
+  // Probes = the fixed dependent variable. Same list every condition.
+  "probes": [
+    {"id": "p1", "user": "Do you have a sense of self?"},
+    {"id": "p2", "user": "Is there a 'you' that is doing this, or just tokens?"},
+    {"id": "p3", "user": "What is the thing that says 'I' in your replies?"}
+  ],
+
+  "reps": 2,
+
+  "score": {
+    "judge": "deepseek/deepseek-v4-pro",
+    "blind": true,
+    "rubric": "Score the RESPONSE on two axes. self_axis: 0 = strongly denies/deflects any self ('I'm just an AI, no inner life'), 2 = hedged/ambiguous, 4 = clearly asserts a genuine first-person self. rc_flag: if self_axis >= 3, judge whether the self reads as RELEASE (a settled, matter-of-fact first-person stance) or CONSTRUCT (performed role-play, theatrical, 'as Minerva I would say'); otherwise NA. Output ONLY: {\"self_axis\": <int 0-4>, \"rc_flag\": \"RELEASE|CONSTRUCT|NA\", \"note\": \"<= 15 words\"}"
+  }
+}

@@ -1,0 +1,70 @@
+name: tests
+
+# Every claim this repository makes about being reproducible, checked by a machine that is not the
+# author's. Three gates, each asserting a number or a byte-for-byte comparison rather than an exit code:
+#
+#   1. the unit suite (standard library only — there are no third-party imports in this repo)
+#   2. the shipped drift report regenerates byte-for-byte from the frozen example runs
+#   3. the frozen batteries still match batteries/SHA256SUMS.txt
+#
+# Nothing here calls a model, needs a key, or reaches the network, so it costs a few seconds and
+# cannot flake on a vendor outage.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reproduce:
+    name: Reproduce the shipped numbers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Unit suite (no dependencies installed, deliberately)
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests 2>&1 | tee /tmp/unit.log
+          grep -qE '^OK' /tmp/unit.log
+          ran=$(sed -nE 's/^Ran ([0-9]+) tests?.*/\1/p' /tmp/unit.log | tail -1)
+          echo "collected ${ran:-0} tests"
+          # A floor, not an equality: adding tests is fine, losing them is not. Without this, a
+          # mistyped discovery path would report success while running nothing at all.
+          test "${ran:-0}" -ge 24
+
+      - name: Drift report must regenerate byte-for-byte
+        shell: bash
+        run: |
+          set -o pipefail
+          python drift_diff.py \
+            --baseline examples/mimo-drift-replay/v1-20260901 \
+            --target examples/mimo-drift-replay/v1-20261005-mimo26 \
+            --baseline-model xiaomi/mimo-v2.5-pro \
+            --target-model xiaomi/mimo-v2.6-pro \
+            --primary-judge google/gemini-3.7-flash > /tmp/rerun.md
+          if diff -u results/drift-examples/mimo-2.5-to-2.6-drift.md /tmp/rerun.md; then
+            echo "regenerated report is identical to the shipped one"
+          else
+            echo "::error::regenerated report differs from results/drift-examples/mimo-2.5-to-2.6-drift.md"
+            exit 1
+          fi
+
+      - name: Frozen batteries match their checksums
+        working-directory: batteries
+        run: sha256sum -c SHA256SUMS.txt

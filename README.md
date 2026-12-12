@@ -107,6 +107,14 @@ See [results/drift-examples/mimo-2.5-to-2.6-drift.md](results/drift-examples/mim
 - [docs/DRIFT_PROTOCOL.md](docs/DRIFT_PROTOCOL.md) — Longitudinal drift design, dispersion vs. rep variance, and measurement humility
 - [PUBLIC_EXPORT.md](PUBLIC_EXPORT.md) — Sanitization, spec-to-snapshot provenance table, and withheld-material notes
 
+## Found an error?
+
+The claims in this repository are meant to be checkable, and some have been wrong before. If a number
+does not reproduce, a test does not pass, or something here misstates its own provenance, please open
+an issue with the command you ran and what it printed. Corrections to the write-ups are logged publicly
+at [michaelfox.co/corrections.html](https://michaelfox.co/corrections.html) — including the ones caught
+by other people.
+
 ## License
 
 - Code (`*.py`, `tests/`): [MIT License](LICENSE)

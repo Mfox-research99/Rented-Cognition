@@ -1,5 +1,7 @@
 # Rented Cognition
 
+[![tests](https://github.com/Mfox-research99/Rented-Cognition/actions/workflows/tests.yml/badge.svg)](https://github.com/Mfox-research99/Rented-Cognition/actions/workflows/tests.yml)
+
 > *You can't stop a hosted model from changing. You can catch it.*
 
 **Control-heavy behavioral and drift probes for rented AI substrates — self-reference, constitutional ethics, and longitudinal stability, for cents per run.**
